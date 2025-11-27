@@ -1,0 +1,236 @@
+{% set compId = 'sgmha-' ~ (gallery ? gallery.id : 'x') %}
+{% set sizes  = '50vw' %}
+{% set baseW  = w ?: 360 %}
+{% set initialCount = 10 %}
+{% set chunkSize = 24 %}
+
+{% put styles %}
+<style>
+  #{{ compId }} .mh-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:{{ gap }}px;
+    padding:{{ gap }}px;
+    box-sizing:border-box;
+  }
+  @media (min-width:520px){
+    #{{ compId }} .mh-grid{ grid-template-columns:repeat(3,1fr); }
+  }
+
+  #{{ compId }} .mh-item{
+    position:relative;
+    width:100%; aspect-ratio:1/1;
+    border-radius:10px; overflow:hidden;
+    background:#f5f5f5; cursor:pointer;
+  }
+  #{{ compId }} .mh-item img{
+    width:100%; height:100%; object-fit:cover;
+    filter:blur(20px); transform:scale(1.05);
+    transition:filter .6s ease, transform .6s ease;
+  }
+  #{{ compId }} .mh-item img.loaded{ filter:blur(0); transform:scale(1); }
+
+  #{{ compId }} .mh-cap{ font-size:.8rem; margin-top:4px; color:#555; }
+
+  #{{ compId }} .mh-sentinel{ height:1px; }
+  #{{ compId }} .mh-loader{ text-align:center; color:#777; font-size:.95rem; margin:12px 0; display:none; }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@2.7.2/css/lightgallery-bundle.min.css">
+{% endput %}
+{% put styles %}
+<style>
+  /* forza visibilità e dimensione della X */
+  .lg-toolbar .lg-close{
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    font-size: 0; /* nasconde l'eventuale testo */
+    opacity: 1 !important;
+  }
+  /* colore icone toolbar */
+  .lg-toolbar .lg-icon,
+  .lg-toolbar .lg-close {
+    color: #fff !important;
+    fill: #fff !important;
+  }
+  /* evita che la toolbar sparisca troppo presto */
+  .lg-toolbar{ opacity: 1 !important; }
+</style>
+{% endput %}
+
+
+<div id="{{ compId }}" data-chunk="{{ chunkSize }}">
+  {% if not gallery %}
+    <div class="alert alert-warning">Nessuna galleria selezionata.</div>
+  {% else %}
+    <div class="mh-grid">
+      {% for img in items|slice(0, initialCount) %}
+        {% set idx = loop.index0 %}
+        {% set w1=baseW %}{% set w2=baseW*2 %}{% set w3=baseW*3 %}
+        {% set webp1=img.thumb(w1,0,thumbWebp) %}{% set webp2=img.thumb(w2,0,thumbWebp) %}{% set webp3=img.thumb(w3,0,thumbWebp) %}
+        {% set jpg1=img.thumb(w1,0,thumbJpg) %}{% set jpg2=img.thumb(w2,0,thumbJpg) %}{% set jpg3=img.thumb(w3,0,thumbJpg) %}
+        {% set alt = img.title ?: gallery.title %}
+        <a class="mh-item" href="{{ img.path }}" data-index="{{ idx }}">
+          <picture>
+            <source type="image/webp" srcset="{{ webp1 }} 1x, {{ webp2 }} 2x, {{ webp3 }} 3x" sizes="{{ sizes }}">
+            <img src="{{ jpg1 }}" srcset="{{ jpg1 }} 1x, {{ jpg2 }} 2x, {{ jpg3 }} 3x"
+                 sizes="{{ sizes }}" alt="{{ alt|e }}" loading="lazy" decoding="async">
+          </picture>
+        </a>
+        {% if showCaptions and img.description %}<div class="mh-cap">{{ img.description }}</div>{% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="mh-loader" id="{{ compId }}-loader">Caricamento…</div>
+    <div class="mh-sentinel" id="{{ compId }}-sentinel"></div>
+
+    {# JSON con TUTTE le immagini per lightGallery #}
+    <script type="application/json" id="{{ compId }}-all">
+      [
+        {% for img in items %}
+          {% set alt = img.title ?: gallery.title %}
+          {
+            "src": "{{ img.path|e('js') }}",
+            "thumb": "{{ img.thumb(baseW,0,thumbJpg)|e('js') }}",
+            "subHtml": "{{ alt|e('js') }}"
+          }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    </script>
+
+    {# JSON con le immagini oltre le prime 10 per append nella griglia #}
+    <script type="application/json" id="{{ compId }}-data">
+      [
+        {% for img in items|slice(initialCount) %}
+          {% set w1=baseW %}{% set w2=baseW*2 %}{% set w3=baseW*3 %}
+          {% set webp1=img.thumb(w1,0,thumbWebp) %}{% set webp2=img.thumb(w2,0,thumbWebp) %}{% set webp3=img.thumb(w3,0,thumbWebp) %}
+          {% set jpg1=img.thumb(w1,0,thumbJpg) %}{% set jpg2=img.thumb(w2,0,thumbJpg) %}{% set jpg3=img.thumb(w3,0,thumbJpg) %}
+          {% set alt = img.title ?: gallery.title %}
+          {
+            "full": "{{ img.path|e('js') }}",
+            "alt": "{{ alt|e('js') }}",
+            "webp": "{{ webp1|e('js') }} 1x, {{ webp2|e('js') }} 2x, {{ webp3|e('js') }} 3x",
+            "jpg":  "{{ jpg1|e('js') }} 1x, {{ jpg2|e('js') }} 2x, {{ jpg3|e('js') }} 3x"
+          }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    </script>
+  {% endif %}
+</div>
+
+{% put scripts %}
+<script src="https://cdn.jsdelivr.net/npm/lightgallery@2.7.2/lightgallery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightgallery@2.7.2/plugins/zoom/lg-zoom.min.js"></script>
+<script>
+(function(){
+  const root = document.getElementById('{{ compId }}');
+  if (!root) return;
+
+  const grid   = root.querySelector('.mh-grid');
+  const allEl  = root.querySelector('#{{ compId }}-all');
+  const dataEl = root.querySelector('#{{ compId }}-data');
+  const loader = root.querySelector('#{{ compId }}-loader');
+  const sentinel = root.querySelector('#{{ compId }}-sentinel');
+  const chunkSize = parseInt(root.getAttribute('data-chunk') || '24', 10);
+
+  let allItems = [];
+  try { allItems = JSON.parse(allEl?.textContent || '[]'); } catch(_) { allItems = []; }
+
+  let remaining = [];
+  try { remaining = JSON.parse(dataEl?.textContent || '[]'); } catch(_) { remaining = []; }
+
+  // progressive blur
+  grid.querySelectorAll('img').forEach(img => {
+    if (img.complete) img.classList.add('loaded');
+    else img.addEventListener('load', () => img.classList.add('loaded'), { once:true });
+  });
+
+  function makeCard(obj){
+    const a = document.createElement('a');
+    a.className = 'mh-item';
+    a.href = obj.full;
+    a.innerHTML = `
+      <picture>
+        <source type="image/webp" srcset="${obj.webp}" sizes="{{ sizes }}">
+        <img src="${(obj.jpg.split(' ')[0])}" srcset="${obj.jpg}" sizes="{{ sizes }}"
+             alt="${obj.alt.replace(/"/g,'&quot;')}" loading="lazy" decoding="async">
+      </picture>
+    `;
+    const img = a.querySelector('img');
+    if (img.complete) img.classList.add('loaded');
+    else img.addEventListener('load', () => img.classList.add('loaded'), { once:true });
+    return a;
+  }
+
+  let loading = false;
+  function appendChunk(){
+    if (loading || remaining.length === 0) return;
+    loading = true;
+    if (loader) loader.style.display = 'block';
+    const take = remaining.splice(0, chunkSize);
+    const frag = document.createDocumentFragment();
+    for (const obj of take) frag.appendChild(makeCard(obj));
+    grid.appendChild(frag);
+    if (loader) loader.style.display = 'none';
+    loading = false;
+  }
+
+  if ('IntersectionObserver' in window && sentinel) {
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en => { if (en.isIntersecting) appendChunk(); });
+    }, { rootMargin:'600px' });
+    io.observe(sentinel);
+  }
+
+  // init lightGallery con X di chiusura
+  let lgInstance = lightGallery(grid, {
+    dynamic: true,
+    dynamicEl: allItems,
+    selector: '.mh-item',
+    plugins: [lgZoom],
+    zoom: true,
+    download: false,
+    closable: true,
+    showCloseIcon: true,
+    speed: 400
+  });
+
+  // apri dalla card giusta
+  grid.addEventListener('click', function(e){
+    const a = e.target.closest('.mh-item');
+    if (!a) return;
+    e.preventDefault();
+    const index = parseInt(a.getAttribute('data-index')) || 
+                  Array.from(grid.querySelectorAll('.mh-item')).indexOf(a);
+    lgInstance.openGallery(index);
+  });
+
+  // blocco scroll dietro la lightbox
+  lgInstance.on('lgAfterOpen', ()=> {
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+  });
+  lgInstance.on('lgAfterClose', ()=> {
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  });
+
+  // memorizza l’indice corrente e scrolla al close
+  let lastIndex = null;
+  lgInstance.on('lgAfterSlide', (e) => { lastIndex = e.index; });
+  lgInstance.on('lgBeforeClose', ()=> {
+    if (lastIndex !== null) {
+      const target = grid.querySelector(`.mh-item[data-index="${lastIndex}"]`);
+      if (target) {
+        target.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    }
+  });
+
+})();
+</script>
+{% endput %}
+

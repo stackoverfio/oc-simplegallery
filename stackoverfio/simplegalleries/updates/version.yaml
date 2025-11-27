@@ -1,0 +1,9 @@
+v1.0.1:
+    - 'Initialize plugin'
+
+v1.0.2:
+    - create_galleries_table.php
+    - create_photos_table.php
+
+1.0.3:
+    - add_photos_column_to_galleries.php

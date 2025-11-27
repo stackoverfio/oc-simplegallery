@@ -1,0 +1,82 @@
+{% set compId = 'sggr-' ~ (gallery ? gallery.id : 'x') %}
+{% set baseW = w ?: 480 %}
+{% set sizes = sizes ?: '(min-width: 992px) 25vw, (min-width: 768px) 33vw, (min-width: 576px) 50vw, 100vw' %}
+
+{% put styles %}
+<style>
+  #{{ compId }} .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax({{ minTile }}px, 1fr));
+    gap: {{ gap }}px;
+  }
+  #{{ compId }} .tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    aspect-ratio: {{ ratio|replace({':':' / '}) }};
+  }
+  #{{ compId }} .tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .3s ease;
+  }
+  #{{ compId }} .tile:hover img { transform: scale(1.03); }
+  #{{ compId }} .cap { font-size:.875rem; color:#6c757d; margin-top:6px; }
+
+  /* 📱 quando la griglia diventa a una colonna sola */
+  @media (max-width: 575.98px) {
+    #{{ compId }} .tile {
+      aspect-ratio: auto;
+      height: auto;
+    }
+    #{{ compId }} .tile img {
+      height: auto;
+      object-fit: contain;
+    }
+  }
+</style>
+{% endput %}
+
+
+<div id="{{ compId }}">
+  {% if not gallery %}
+    <div class="alert alert-warning">Nessuna galleria selezionata.</div>
+  {% else %}
+    {% if gallery.description %}
+      <p class="text-muted">{{ gallery.description }}</p>
+    {% endif %}
+
+    <div class="grid">
+      {% for img in items %}
+  <a class="tile" href="{{ img.path }}">
+    <img src="{{ img.path }}" alt="" loading="lazy">
+  </a>
+{% endfor %}
+
+    </div>
+  {% endif %}
+</div>
+
+{% if useLightbox %}
+  {% put styles %}
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@2.7.2/css/lightgallery-bundle.min.css">
+  {% endput %}
+  {% put scripts %}
+    <script defer src="https://cdn.jsdelivr.net/npm/lightgallery@2.7.2/lightgallery.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lightgallery@2.7.2/plugins/zoom/lg-zoom.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        if (window.lightGallery) {
+          lightGallery(document.querySelector('#{{ compId }} .grid'), {
+            selector: '.tile',
+            zoom: true,
+            speed: 400
+          });
+        }
+      });
+    </script>
+  {% endput %}
+{% endif %}

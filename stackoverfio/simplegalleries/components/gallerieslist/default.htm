@@ -1,0 +1,75 @@
+{# plugins/stackoverfio/simplegalleries/components/gallerieslist/default.htm #}
+
+{% set galleryPage = galleryPage ?: 'gallery' %}
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 sg-galleries-list">
+    {% for gallery in galleries %}
+        {% set cover = gallery.images|first %}
+        <div class="col">
+            <article class="card h-100 shadow-sm border-0">
+                {% if cover %}
+                    <a href="{{ galleryPage|page({ slug: gallery.slug }) }}">
+                        <img
+                            src="{{ cover.thumb(640, 360, { mode: 'crop', quality: 80 }) }}"
+                            alt="{{ cover.title ?: gallery.title }}"
+                            class="card-img-top">
+                    </a>
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title mb-2">
+                        <a href="{{ galleryPage|page({ slug: gallery.slug }) }}" class="stretched-link text-decoration-none">
+                            {{ gallery.title }}
+                        </a>
+                    </h3>
+
+                    {% if gallery.description %}
+                        <p class="card-text text-muted small mb-0">
+                            {{ gallery.description|striptags|length > 140
+                                ? gallery.description|striptags|slice(0, 140) ~ '…'
+                                : gallery.description|raw }}
+                        </p>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+    {% else %}
+        <div class="col">
+            <p>Nessuna galleria disponibile al momento.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{# Paginazione (se perPage > 0) #}
+{% if galleries is defined and galleries.lastPage is not null %}
+    <nav class="mt-4">
+        <ul class="pagination">
+            {% if galleries.currentPage > 1 %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="{{ this.page.baseFileName|page({ page: galleries.currentPage - 1 }) }}">
+                        «
+                    </a>
+                </li>
+            {% endif %}
+
+            {% for pageNum in 1..galleries.lastPage %}
+                <li class="page-item {{ pageNum == galleries.currentPage ? 'active' }}">
+                    <a class="page-link"
+                       href="{{ this.page.baseFileName|page({ page: pageNum }) }}">
+                        {{ pageNum }}
+                    </a>
+                </li>
+            {% endfor %}
+
+            {% if galleries.currentPage < galleries.lastPage %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="{{ this.page.baseFileName|page({ page: galleries.currentPage + 1 }) }}">
+                        »
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

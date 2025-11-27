@@ -1,0 +1,10 @@
+columns:
+  title:
+    label: Titolo
+    searchable: true
+  slug:
+    label: Slug
+    searchable: true
+  created_at:
+    label: Creato
+    type: datetime

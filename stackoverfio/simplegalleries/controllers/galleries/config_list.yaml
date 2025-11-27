@@ -1,0 +1,12 @@
+list: $/stackoverfio/simplegalleries/models/gallery/columns.yaml
+modelClass: stackoverfio\Simplegalleries\Models\Gallery
+title: Galleries
+noRecordsMessage: 'backend::lang.list.no_records'
+showSetup: true
+showCheckboxes: true
+recordsPerPage: 20
+toolbar:
+    buttons: list_toolbar
+    search:
+        prompt: 'backend::lang.list.search_prompt'
+recordUrl: 'stackoverfio/simplegalleries/galleries/update/:id'

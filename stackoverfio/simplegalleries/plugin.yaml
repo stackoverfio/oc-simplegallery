@@ -1,0 +1,19 @@
+plugin:
+    name: 'stackoverfio.simplegalleries::lang.plugin.name'
+    description: 'stackoverfio.simplegalleries::lang.plugin.description'
+    author: StackOverFio
+    icon: oc-icon-camera-retro
+    homepage: ''
+
+permissions:
+    stackoverfio.simplegalleries.manage:
+        tab: 'Gestisci Gallerie'
+        label: "Permette l'uso delle gallery"
+
+navigation:
+    simplegalleries:
+        label: Gallerie
+        url: stackoverfio/simplegalleries/galleries
+        icon: icon-camera-retro
+        permissions:
+            - stackoverfio.simplegalleries.manage

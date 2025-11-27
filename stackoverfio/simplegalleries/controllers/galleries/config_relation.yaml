@@ -1,0 +1,13 @@
+photos:
+  label: Foto
+  view:
+    list: $/stackoverfio/simplegalleries/models/photo/columns.yaml
+    toolbarButtons: create|delete
+    sortable: true
+    defaultSort:
+      column: sort_order
+      direction: asc
+    recordsPerPage: 20
+    popupSize: giant
+  manage:
+    form: $/stackoverfio/simplegalleries/models/photo/fields.yaml

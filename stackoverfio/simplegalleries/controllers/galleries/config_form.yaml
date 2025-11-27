@@ -1,0 +1,10 @@
+name: Galleries
+modelClass: stackoverfio\Simplegalleries\Models\Gallery
+form: $/stackoverfio/simplegalleries/models/gallery/fields.yaml
+defaultRedirect: stackoverfio/simplegalleries/galleries
+create:
+    redirect: 'stackoverfio/simplegalleries/galleries/update/:id'
+    redirectClose: stackoverfio/simplegalleries/galleries
+update:
+    redirect: stackoverfio/simplegalleries/galleries
+    redirectClose: stackoverfio/simplegalleries/galleries

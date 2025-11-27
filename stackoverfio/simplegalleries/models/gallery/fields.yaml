@@ -1,0 +1,32 @@
+fields:
+  title:
+    label: Titolo
+    type: text
+    span: left
+    required: true
+
+  slug:
+    label: Slug
+    type: text
+    span: right
+    preset:
+      field: title
+      type: slug
+
+  description:
+    label: Descrizione
+    type: textarea
+    size: small
+    span: full
+
+  images:
+    label: Foto
+    type: fileupload
+    mode: image
+    span: full
+    useCaption: true     # titolo/didascalia per ogni immagine
+    imageWidth: 260
+    imageHeight: 200
+    thumbOptions: { mode: crop, quality: 85 }
+    sortable: true       # drag&drop
+    defer: true             # binding differito: puoi caricare PRIMA del salvataggio
